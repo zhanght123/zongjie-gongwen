@@ -1,0 +1,14 @@
+{
+  "name": "gongwen-summary-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local web app for collaborative summary official-document writing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "express": "^4.21.2"
+  }
+}
