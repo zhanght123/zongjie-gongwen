@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>总结类公文写作工作台</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1>总结类公文写作工作台</h1>
+  <p>基于 V2 流程：目标文件与必含清单 → 分级素材 → 深度复盘 → 提纲初稿 → 格式导出 → 归档复用</p>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="workbench">写作工作台</button>
+    <button class="tab" data-tab="materials">素材库</button>
+    <button class="tab" data-tab="archive">档案库</button>
+    <button class="tab" data-tab="templates">模板库</button>
+    <button class="tab" data-tab="settings">API 设置</button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
