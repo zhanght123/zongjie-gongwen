@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>总结类公文人机协同写作流程</title>
+<style>
+:root{
+  --bg:#f5f6f8;
+  --surface:#ffffff;
+  --surface-2:#fafbfc;
+  --text:#1f2329;
+  --muted:#646a73;
+  --tertiary:#8f959e;
+  --border:#e5e6eb;
+  --primary:#185fa5;
+  --primary-soft:#e6f1fb;
+  --teal:#0f6e56;
+  --teal-soft:#e1f5ee;
+  --amber:#854f0b;
+  --amber-soft:#faeeda;
+  --red:#a32d2d;
+  --red-soft:#fcebeb;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.65}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 28px;position:sticky;top:0;z-index:10}
+h1{font-size:20px;font-weight:600;margin:0 0 6px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px;max-width:1280px;margin:20px auto;padding:0 20px}
+nav{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;height:fit-content;position:sticky;top:100px}
+.nav-title{font-size:12px;color:var(--tertiary);padding:6px 10px 10px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:13px}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.active{background:var(--primary-soft);color:var(--primary);font-weight:500}
+.nav-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);font-size:11px;color:var(--muted)}
+.nav-item.active .nav-num{background:var(--primary);color:#fff;border-color:var(--primary)}
+main{min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.card h3{font-size:14px;font-weight:600;margin:22px 0 10px;padding-left:10px;border-left:3px solid var(--primary)}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 18px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--primary-soft);color:var(--primary);margin-right:6px}
+.badge.teal{background:var(--teal-soft);color:var(--teal)}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.badge.red{background:var(--red-soft);color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.box .label{font-size:12px;color:var(--tertiary);margin-bottom:6px}
+.box p{margin:0}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:500;color:var(--muted)}
+.prompt{position:relative;background:#f8f9fa;border:1px solid var(--border);border-radius:10px;padding:14px 16px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;color:#2c2c2a}
+.copy{position:absolute;right:10px;top:10px;border:1px solid var(--border);background:var(--surface);color:var(--primary);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+.copy:hover{background:var(--primary-soft)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--border)}
+.check:last-child{border-bottom:0}
+.check input{margin-top:5px}
+.progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress > div{height:100%;width:0;background:var(--teal);transition:width .2s}
+.gate{background:var(--amber-soft);border:1px solid #f3d9a4;color:#633806;border-radius:10px;padding:12px 16px;margin-top:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.field{display:block;font-size:12px;color:var(--muted)}
+input[type=text],select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);font-family:inherit;font-size:13px}
+textarea{min-height:72px;resize:vertical}
+.btn{border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px}
+.btn:hover{opacity:.9}
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.hidden{display:none}
+.note{font-size:12px;color:var(--tertiary);margin-top:8px}
+.score-row{display:grid;grid-template-columns:1fr 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border)}
+.score-row input{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;text-align:center}
+.total{font-size:16px;font-weight:600;color:var(--teal)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static}.grid2,.form-grid{grid-template-columns:1fr}header{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>总结类公文人机协同写作流程 V2</h1>
+  <p>在保留原版基础上补入三点：目标文件与必含内容清单、用户材料默认真实/机器材料严谨核验、多部门材料归并分析。原版仍为 summary_sop_app.html。</p>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+const steps = [
+  {
+    id:'s0', title:'立项与任务简报', sub:'先锁定目标文件、必含内容与上报口径',
+    goal:'明确目标文件/总结对象、必须包含的子项或工作清单、字数、上报单位、受众、时限、审批链与红线。',
+    human:'提供目标文件名称、必含内容清单（如某行动的子项、年度总结的具体工作项）、字数、上报单位，以及受众、截止时间、审批人和保密要求。',
+    ai:'根据输入生成一页《写作任务简报》与“必含内容清单”；若目标文件已提供则抽取子项请用户确认；列出缺失字段与常见失败风险。',
+    deliverable:'一页任务简报 + 必含内容清单 + 字数分配 + 验收口径。',
+    gate:'目标文件、必含内容清单、字数、上报单位四项齐全；受众、截止时间、审批人已明确。',
+    techniques:[
+      {h:'目标文件与内容清单',p:'总结工作始于具体目标文件：xx行动总结含若干子项，单位年度总结含若干项具体工作。由用户提供清单，或由 AI 从目标文件抽取后用户确认；清单是后续选材与范围过滤的唯一依据。'},
+      {h:'字数与上报单位',p:'明确总字数及分段建议；上报单位决定称谓、口径、详略与密级，避免“小头戴大帽子”。'},
+      {h:'类型判断',p:'年度全面总结、专项总结、述职报告、经验材料、半年/年中总结、个人总结，写法侧重不同。'},
+      {h:'受众与场景',p:'上报看成绩与政治站位；会议交流看亮点与感染力；推进工作看问题与措施；内部通报看数据与责任。'},
+      {h:'成功标准',p:'不是“写完了”，而是“目标文件对齐、必含项齐全、事实可核、结构可审、格式合规、按期签发”。'}
+    ],
+    prompt:'请作为公文写作项目经理，根据以下信息生成一份《总结类公文写作任务简报》。\n\n【目标文件/总结对象】\n【必含内容清单（子项/具体工作项，逐条列出）】\n【字数要求（总字数与分段建议）】\n【上报单位】\n【类型】\n【时间范围】\n【受众与使用场景】\n【截止时间】\n【明确禁止或慎用的表述】\n【格式与密级要求】\n【审批链与签发人】\n\n输出要求：\n1. 用表格列出任务字段；\n2. 把“必含内容清单”整理成可勾选的验收项；\n3. 若目标文件已提供，请抽取其中的子项并请用户确认；\n4. 标出缺失或矛盾字段并追问；\n5. 给出 3 条本类型最常见的失败风险；\n6. 给出按必含清单逐项验收的口径。',
+    checklist:['已明确目标文件/总结对象','必含内容清单已提供或抽取后确认','已明确总字数与分段建议','已明确上报单位','已确定总结类型','已确定受众与使用场景','已确定时间范围与截止时间','已确定禁用表述、格式规范与密级','已确定审批链与签发人','已定义按必含清单验收的口径']
+  },
+  {
+    id:'s1', title:'素材准备与归并', sub:'分信任等级、做去重归并、按必含清单过滤',
+    goal:'用户提供的材料默认真实；AI 另行检索的材料必须严谨核验，尤其数据；多部门材料要分析重复、同一工作与范围符合性。',
+    human:'提供各部门原始材料并标注部门，确认哪些属于同一工作、哪些不纳入，对敏感信息负责。',
+    ai:'对用户材料只做结构化与归并，不质疑其真实性；对机器检索材料逐条标注来源、时间、口径和核验状态；按必含清单做纳入/参考/不采用分类。',
+    deliverable:'分级素材池 + 归并映射表 + 范围过滤清单 + 外部数据核验表。',
+    gate:'用户材料与机器材料已分池；机器材料来源与数据已核或标待核；多部门重复与同一工作已合并；不符合必含清单的已分类。',
+    techniques:[
+      {h:'来源分级',p:'A 类：用户/部门提供的材料，默认真实，AI 只做结构化、归类、归并，不得擅自质疑或改写事实；B 类：AI 自行检索或补充的材料，必须给出来源、时间、口径，数据须二次核验，未核不得进初稿。'},
+      {h:'多部门归并',p:'多个部门材料先做重复检测；同一项工作合并为一条，保留全部原始出处；同一事项数据冲突时列为“待人工确认”，AI 不得自行取舍。'},
+      {h:'范围过滤',p:'对照 Step 0 必含内容清单，把素材标为“纳入 / 参考 / 不采用”。不在清单内的工作不直接进正文，可留作背景或下一步建议。'},
+      {h:'六个方向',p:'向上对标、向下问需、向前复盘、向后展望、向内掘进、向外拓展——用于发现 A 类材料内部的缺口，再决定是否补 B 类材料。'},
+      {h:'素材卡片',p:'编号｜来源等级｜提供部门/来源｜时间｜事项｜是否对应必含项｜类别｜关键数据｜核验状态｜可用于｜备注。'},
+      {h:'日常积累',p:'亮点及时记录，错情疏漏及时复盘；不要等动笔才翻找材料。'}
+    ],
+    prompt:'请处理以下两批材料，生成分级素材池。\n\n【必含内容清单】\n（逐条粘贴 Step 0 确认的清单）\n\n【A 类：用户/部门提供材料】\n（粘贴材料，并注明提供部门）\n\n【B 类：你检索或补充的材料】\n（如无则写“无”）\n\n处理规则：\n1. A 类材料默认真实，你只做结构化、归类和归并，不得质疑或改写其事实；\n2. B 类材料必须逐条给出来源、时间、口径，数据标注“已核/待核”，未核数据不得用于初稿；\n3. 对 A 类材料做重复检测：同一项工作合并为一条，保留所有原始出处；数据冲突列为“待人工确认”，不自行取舍；\n4. 对照必含内容清单，把每条素材标为“纳入 / 参考 / 不采用”；\n5. 卡片字段：编号｜来源等级｜提供部门/来源｜时间｜事项｜对应必含项｜类别｜关键数据｜核验状态｜可用于｜备注。\n\n输出：\n- 分级素材池；\n- 归并映射表（合并了哪些部门的哪条材料）；\n- 范围过滤清单；\n- 缺口与冲突清单（含需人工确认的数据）。',
+    checklist:['A/B 类材料已分池','用户材料未被擅自质疑真实性','机器材料的来源、时间、口径齐全','机器材料数据已核或明确标待核','多部门重复材料已合并','同一项工作已归并并保留全部出处','数据冲突已列人工确认','每条素材已对照必含清单分类','纳入项均有证据，缺口已列出','素材卡片字段完整']
+  },
+  {
+    id:'s2', title:'深度复盘与提炼', sub:'从“做了什么”到“靠什么、说明什么”',
+    goal:'易“总”难“结”。只基于“纳入池”素材，把事实转化为进展成效、理性认识、规律与路径。',
+    human:'判断规律是否成立、经验是否可推广、问题是否触及实质；批准“参考池”素材是否升格。',
+    ai:'只用纳入素材聚类对比、生成候选观点矩阵、检测成绩与问题矛盾；参考素材不得自动进入观点。',
+    deliverable:'观点库（成绩/经验/问题/打算）+ 证据映射表 + 参考池使用记录。',
+    gate:'每条核心观点至少有 2 个纳入池证据；经验不照搬；问题不回避；无未核机器数据。',
+    techniques:[
+      {h:'输入边界',p:'只用 Step 1 标为“纳入”的素材提炼观点；“参考/不采用”素材需人工批准方可升格，避免把非必含工作写进正文。'},
+      {h:'三找',p:'在亮点中找窍门（推进办法、组织方式、保障要素）；在素材中找规律（个例找共性、现象看本质）；在案例中找路径（做法转为流程、尺度、注意事项）。'},
+      {h:'三结合',p:'对标要求找差距；对照目标查漏补缺；对比先进改进提升。'},
+      {h:'三注重',p:'效果评估（定性+定量）、过程管理（月度/季度）、结果应用（服务考核与导向）。'},
+      {h:'经验三步法',p:'抓主题定方向 → 找特色亮点与做法实例并综合 → 归纳规律性认识、列出基本观点。'},
+      {h:'经验公式',p:'针对[问题/场景] + 建立[机制/做法] + 实现[效果] + 可复制条件[边界]。'},
+      {h:'问题剖析',p:'现象 → 原因（思想/机制/资源/执行）→ 教训 → 改进指向。'}
+    ],
+    prompt:'请基于以下“纳入池”素材卡片做深度复盘，输出“观点库”。\n\n【纳入池素材卡片】\n（粘贴卡片）\n\n请按四步处理：\n1. 找窍门：从亮点背后提炼推进办法、组织方式、保障要素；\n2. 找规律：把散落的经验点连成规律线，说明适用边界；\n3. 找路径：把典型案例转成可复制的流程、尺度、注意事项；\n4. 找问题：对标要求、对照目标、对比先进，列出差距与原因。\n\n每条观点输出：观点句｜支撑证据编号｜来源等级｜可推广条件｜风险提示。最后列出成绩与问题互相矛盾的地方，并确认没有使用未核机器数据。',
+    checklist:['观点仅来自纳入池素材','未核机器数据未进入观点','参考池素材使用有人工批准','亮点背后的方法已提炼','个例已上升为规律并标注边界','案例已转为可复制路径','问题已剖析到原因层','定性评价与定量指标都有','与必含清单逐项比对','与兄弟单位做过横向比较','成绩与问题无明显矛盾']
+  },
+  {
+    id:'s3', title:'立意定向', sub:'定主线、定基调、定取舍',
+    goal:'立足“变”与“不变”，把一年工作主题主线转化为贯穿全篇的主脉络。',
+    human:'拍板主旨句、总基调和着力点。',
+    ai:'生成 3 版主旨候选、受众关切清单和取舍建议。',
+    deliverable:'一句话主旨 + 写作基调说明。',
+    gate:'主旨句经用户或领导确认，后续提纲不得偏离。',
+    techniques:[
+      {h:'变与不变',p:'不变的是主责主业与职能定位；变的是年度形势、任务重心与创新突破。'},
+      {h:'四个明确',p:'为什么写、写给谁看、读给谁听、重点写什么。汇报交流重成绩，推进工作重问题，部署工作重措施。'},
+      {h:'对准位',p:'围绕中心服务大局、促进发展服务群众、立足岗位干好工作，清晰呈现成效、启示、短板、谋划。'},
+      {h:'主旨句式',p:'围绕[主线]，总结[范围][工作]，体现[特色]，回应[关切]，明确[方向]。'}
+    ],
+    prompt:'请基于以下信息，生成 3 版总结主旨句，并说明取舍理由。\n\n【年度主线/上级要求】\n【本单位主责主业】\n【受众与场景】\n【最想让人记住的 3 件事】\n【今年与去年最大的不同】\n\n输出：\n1. 三版主旨句，每句不超过 60 字；\n2. 每版对应一种结构与详略方案；\n3. 推荐一版并说明“不变”与“变”分别是什么；\n4. 列出 3 条应当弱化的内容。',
+    checklist:['年度主线已明确','主责主业已对准','受众关切已列清','今年与去年的不同已找出','主旨句已确认','总基调已确认','详略取舍原则已确认']
+  },
+  {
+    id:'s4', title:'架构提纲', sub:'先立柱架梁，再填血肉',
+    goal:'用结构承载观点，做到标题罩得住内容、内容配得上标题。',
+    human:'确认体例路由结果、审定提纲、层级编号与篇幅分配。',
+    ai:'先按 format-spec.md 第二节路由表定位体例（structures.md 只给骨架不决定体例），再生成 2 套提纲、中心句、材料映射与篇幅建议，并询问"存在问题与下一步"的写法。',
+    deliverable:'审定版提纲 + 材料映射表 + 篇幅分配 + 体例依据说明。',
+    gate:'体例已按路由表定位并注明依据；提纲未经审定不得动笔；同级标题互斥；层级不超过四级（三段论常态到二级），不得混用两套一级标题。',
+    techniques:[
+      {h:'结构路由',p:'体例以 format-spec.md 第二节路由表为准，structures.md 只提供骨架；两处冲突以路由表为准。'},
+      {h:'三段论（默认）',p:'工作开展情况 / 存在问题 / 下一步工作；述职用变体、个人用简化。'},
+      {h:'四步法',p:'履职情况 / 收获体会 / 存在不足 / 努力方向。本单位述职默认用三段论变体，改动须用户确认。'},
+      {h:'五部分 / 逻辑型',p:'帽段 / 成绩 / 体会 / 不足 / 打算；或情况—成绩—经验—问题—意见。篇幅较大、多线并行且用户确认后可用。'},
+      {h:'提纲规则',p:'中心句先行；同级之间不交叉“打架”；聚焦要点不撒胡椒面；编号统一为 一、（一）1.（1）。'},
+      {h:'篇幅参考',p:'三段论 8/62/12/18；五部分 10/40/25/15/10；逻辑型 10/35/20/15/20；经验体 做法60/认识40。均为参考值，按必含清单调整。'}
+    ],
+    prompt:'请基于已确认的主旨句和观点库，生成 2 套总结提纲。\n\n【主旨句】\n【观点库】\n【总结类型】\n【篇幅要求】\n【已定位体例】（按 format-spec.md 第二节路由表判定：命中哪一行、体例名称、是否经用户确认突破）\n\n输出顺序（第 0 条必须先出）：\n0. 体例判定结论与依据：命中行 → 体例 → 一级标题骨架；\n1. 一级标题与二级标题（须与该体例骨架一致，不得混用两套一级标题）；\n2. 每个一级标题下的中心句；\n3. 每个部分对应的素材卡片编号；\n4. 篇幅百分比建议（按该体例参考配比）；\n5. 层级安排（上限不超过四级，三段论常态到二级）；\n6. 该结构的适用理由与风险。\n\n另须单独提出选择题："存在问题与下一步工作采用哪种写法？A 虚写 / B 实写 / C 虚实结合。"（述职、个人总结、经验材料可跳过）\n\n最后给出推荐方案，并检查标题之间是否交叉、是否罩得住内容、层级是否超限。',
+    checklist:['已按路由表定位体例并注明依据','未混用两套一级标题','一级标题覆盖全部必含内容','同级标题互不交叉','每个部分有中心句','材料已映射到标题','篇幅分配已设定','编号层级规范（≤四级）','提纲已审定']
+  },
+  {
+    id:'s5', title:'初稿生成', sub:'一气呵成，先完成再完美',
+    goal:'对照审定提纲把初稿写出来，初稿阶段不过度纠结技巧。',
+    human:'提供判断性内容，决定 AI 生成句是否采用，标注待核点。',
+    ai:'按提纲逐段起草、插入证据、标出待核与存疑表述。',
+    deliverable:'完整初稿 + 待核清单。',
+    gate:'初稿完整覆盖提纲，无空段，关键事实均已标注来源。',
+    techniques:[
+      {h:'总原则',p:'真实准确、大方合体、新颖动人。合时、合事、合适，不说旧话、假话、空话。'},
+      {h:'亮点做法段',p:'中心句 + 怎么做 + 数据/事例 + 效果/对比。摆事实、讲效果、搞对比，点与面结合。'},
+      {h:'经验体会段',p:'论断 + 阐释（是什么/为什么/怎么干/干成什么样）；或事实—分析—结论；或结论—事实—分析；或夹叙夹议。'},
+      {h:'问题段',p:'现象 + 原因 + 影响 + 改进指向。实事求是、抓住要害、精准简洁，篇幅不宜过长。'},
+      {h:'打算段',p:'目标 + 举措 + 责任/时限/指标，与问题和经验呼应，适度超前、贴近实际。'},
+      {h:'语言',p:'朴实简洁为主，少量有文采、接地气的金句；程度副词对照实际用准，不宜说得太满。'}
+    ],
+    prompt:'请按以下提纲起草总结初稿。\n\n【主旨句】\n【审定提纲】\n【纳入池素材卡片编号与内容】\n【语言要求】朴实、准确、有少量金句；避免空话套话；程度副词慎用。\n\n写作规则：\n1. 严格按照提纲层级，每段先写中心句；\n2. 成绩段用“中心句+做法+数据/事例+效果/对比”；\n3. 经验段用“论断+是什么/为什么/怎么干/干成什么样”；\n4. 问题段写现象、原因、影响、改进指向；\n5. 打算段写目标、举措、责任、时限或指标；\n6. 只使用“纳入池”素材；用户材料照实使用，机器补充材料仅使用已核数据，未核数据不得写入；\n7. 凡数据、时间、人名、事件请用括号标注来源卡片编号与来源等级，无法确认的标注“待核”。\n\n请一次性写出完整初稿，不要边写边改。',
+    checklist:['初稿覆盖全部提纲','每段有中心句','仅使用纳入池素材','未核机器数据未写入','成绩有数据或事例支撑','经验有规律性认识','问题有原因剖析','打算与问题/经验呼应','数据均标注来源、等级或待核','无空话套话与过度拔高','语言风格统一']
+  },
+  {
+    id:'s6', title:'修改打磨', sub:'高度、力度、精度、认同度',
+    goal:'初稿只是起点，用“工笔画”的耐心反复研究、修改、推敲。',
+    human:'政治把关、事实终核、最终取舍；必要时组织集体改稿。',
+    ai:'执行清单检查、给出修改建议、生成修订对照与矛盾检测报告。',
+    deliverable:'修订稿 + 修改说明 + 评分表。',
+    gate:'评分不低于 85 分，且无事实造假、政治表述错误、泄密、自相矛盾等红线问题。',
+    techniques:[
+      {h:'高度',p:'政治高度、理论高度、战略高度；把贯彻落实上级决策部署放在醒目位置。'},
+      {h:'力度',p:'思想力量、真实力量、担当力量；肯定成绩不夸大，指出问题不遮掩，提出措施不含糊。'},
+      {h:'精度',p:'语言精练、表述精准、内容精简；用数据说话、用事例说明、用结果回答。'},
+      {h:'认同度',p:'头脑风暴、集体改稿、征求意见；借外力发现逻辑漏洞与表述不当。'},
+      {h:'三动作',p:'推敲观点与条理与文字；查漏补缺；删繁就简，挤出水分留下干货。'},
+      {h:'一致性',p:'成绩与问题是否矛盾；标题与内容是否匹配；观点与证据是否对应；数字口径是否一致。'}
+    ],
+    prompt:'请对以下总结初稿执行“四维度审稿”。\n\n【初稿】\n（粘贴初稿）\n\n检查维度：\n1. 高度：是否体现政治站位、理论高度与战略高度；\n2. 力度：观点是否有思想、事实是否令人信服、问题是否敢于担当；\n3. 精度：有无空话套话、重复表述、程度副词失当、数字口径不一；\n4. 认同度：是否回应受众关切，是否需要征求意见。\n\n同时输出：\n- 成绩与问题矛盾清单；\n- 标题与内容不匹配清单；\n- 观点与证据不匹配清单；\n- 未核机器数据或 A/B 类来源混用未标注清单；\n- 建议删除的冗余段落；\n- 按 100 分制给出评分与扣分理由。',
+    checklist:['上级最新提法已回原始文件逐字核对，无凭记忆书写','文件/会议名称、领导职务、机构名称用最新全称','直接引用加引号并逐字核对，转述注明出处','未自行提炼、拼接、缩写上级提法为新口号','政治性表述核对清单已逐条签字','成绩与问题无自相矛盾','标题与内容完全匹配','观点均有证据支撑','数据口径一致','未核机器数据未进入正文','A/B 类来源标注清晰','无空话套话与冗余','程度副词分寸恰当','已征求相关方面意见','完成冷处理后再复核','评分不低于 85 分']
+  },
+  {
+    id:'s7', title:'定稿归档与复用', sub:'版本受控、格式合规、经验回流',
+    goal:'把总结作为一次组织知识资产沉淀，而不是一次性交稿。',
+    human:'终审签发，对最终文本负全责。',
+    ai:'生成终检报告、归档清单、下一周期素材库更新建议。',
+    deliverable:'定稿 + 终检报告 + 归档包 + 复用建议。',
+    gate:'格式合规、数据无误、审批完成、归档齐全。',
+    techniques:[
+      {h:'版本链',p:'V1 初稿 → V2 征求意见稿 → V3 审定稿 → 定稿；文件名含类型、单位、时间、版本。'},
+      {h:'格式规范',p:'标题、正文、层级编号、字体字号、行距、页码、页眉页脚参照 GB/T 9704-2012 或单位规范。'},
+      {h:'终检',p:'数据、名称、日期、密级、错别字、标点、附件、页码逐项核对。'},
+      {h:'归档',p:'分级素材池、归并映射表、范围过滤清单、数据核验表、各版本、意见表、终检报告、最终稿、写作复盘笔记一并归档。'},
+      {h:'复用',p:'更新素材库、经验库和提示词模板，形成下一周期起点，实现“总结—创新—再总结”。'}
+    ],
+    prompt:'请为以下定稿生成“终检报告”和“归档清单”。\n\n【定稿全文】\n（粘贴定稿）\n\n终检项目：\n1. 数据、时间、单位名称、人名是否一致；\n2. 密级与公开范围标注是否明确；\n3. 错别字、标点、编号层级是否有误；\n4. 标题、正文、页码、页眉页脚是否合规；\n5. 是否残留“待核”“待补”标记。\n\n归档清单请列出：分级素材池、归并映射表、范围过滤清单、数据核验表、过程版本、意见表、终检报告、最终稿、复盘笔记。最后给出 3 条下次写作可直接复用的改进建议。',
+    checklist:['版本命名规范','格式符合单位规范','数据名称日期无误','密级与公开范围明确','无错别字与标点错误','无待核残留标记','审批签发完成','素材与版本已归档','复盘笔记已完成','素材库与提示词已更新']
+  }
+];
+
+const gaps = [
+  ['任务立项与验收口径','材料多讲“怎么写”，少讲“写成什么样算合格”。','本应用增加 Step 0 与 100 分评分表。'],
+  ['目标文件与必含内容清单','总结往往对应具体目标文件（行动方案/年度工作要点），其中子项或具体工作是写作边界。','Step 0 强制填写目标文件、必含子项清单、字数与上报单位。'],
+  ['用户材料默认真实 vs 机器材料严谨核验','材料统一强调真实，但未区分来源信任等级。','Step 1 设 A/B 双池：用户材料只结构化；机器材料必须给出来源、时间、口径并核验数据。'],
+  ['多部门材料归并分析','多部门报送会有重复、同一工作和无关内容，原材料未给处理方法。','Step 1 增加去重、同一工作合并、数据冲突人工确认、按必含清单范围过滤。'],
+  ['事实核验与数据一数一源','强调真实性，但没有可执行的核验流程。','素材卡片增设“来源等级/证据来源/核验状态”字段。'],
+  ['人机分工与提示词','原材料面向人写，未涉及 AI 协作。','每一步明确人/AI职责并给出可复制提示词。'],
+  ['素材结构化 Schema','素材多被描述为“广泛收集”，无统一格式。','定义素材卡片与六方向来源矩阵。'],
+  ['观点提炼的颗粒度','“三步法”偏原则，缺可套用公式。','补充经验公式与问题剖析链。'],
+  ['格式与排版规范','几乎未涉及公文格式、编号、字体、页码。','Step 7 纳入 GB/T 9704-2012 与单位规范检查。'],
+  ['版本与审批状态机','提到领导审定、征求意见，但没有版本链。','定义 V1→V2→V3→定稿与归档要求。'],
+  ['不同文种的适配规则','材料以年度/全面总结为主。','Step 0 增加类型判断与侧重差异。'],
+  ['金句与空话的边界','提出“文字既质朴又华丽”，但未给边界。','初稿规则限定：朴实为主，少量金句，禁止空话套话。'],
+  ['常见失败模式清单','散见“流水账”“自相矛盾”等表述。','各步自检清单转化为反模式检查项。'],
+  ['时间里程碑','提到季度末启动、月度梳理，但未成项目计划。','建议日常积累+季度盘点+年度集中写作三段节奏。'],
+  ['写后复盘与知识回流','强调日常积累，但没有写作过程本身的复盘。','Step 7 要求归档复盘笔记并更新素材库与提示词。']
+];
+
+const rubric = [
+  ['任务契合度（目标文件/必含内容/字数/上报单位）',10],
+  ['素材分级、归并清晰、数据可核验',15],
+  ['结构清晰、逻辑严密',15],
+  ['亮点与经验提炼质量',20],
+  ['问题剖析深度',10],
+  ['今后打算针对性与可操作',10],
+  ['语言、评价分寸与格式',10],
+  ['人机协作过程留痕',10]
+];
+
+const structures = [
+  ['三段论（默认）','工作开展情况 / 存在问题 / 下一步工作','工作开展情况/半年/年度/专项/述职（变体）/个人（简化）均用；体例以 format-spec.md 路由表为准'],
+  ['四步法','履职情况 / 收获体会 / 存在不足 / 努力方向','部分单位述职习惯用；本单位默认述职用三段论变体，改动须用户确认，不作通用结构'],
+  ['五部分','帽段 / 工作成绩 / 体会 / 不足 / 工作打算','篇幅较大、多线并行的大型综合总结（用户确认后可用）'],
+  ['逻辑型','情况—成绩—经验—问题—意见；主旨—做法—效果—体会','大型总结，容量大、眉目清（用户确认后可用）'],
+  ['时间线型','按阶段划分，每阶段写情况与体会','周期长、阶段性明显的工作（专项整治、试点、项目分期）'],
+  ['经验体会型','观点句一级标题 ×3–4；每条含做法实例+机制解释+可复制边界','经验材料、专题经验总结；不设存在问题/下一步'],
+  ['总分型','先总述形势背景成绩，再分项展开','综述部分需要更详尽时'],
+  ['贯通型','围绕中心一气呵成，不分条款，只分段','内容确实单一的小专题总结'],
+  ['排列方式','四段式 / 因果倒装 / 并列式 / 递进式','不是独立体例，只决定骨架内部材料的先后与详略']
+];
+
+let current = 's0';
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+
+function buildNav(){
+  let html = '<div class="nav-title">工作流程</div>';
+  steps.forEach((s,i)=>{
+    html += '<button class="nav-item" data-id="'+s.id+'"><span class="nav-num">'+i+'</span><span>'+s.title+'</span></button>';
+  });
+  html += '<div class="nav-title" style="margin-top:14px">全局工具</div>';
+  html += '<button class="nav-item" data-id="gaps"><span class="nav-num">+</span><span>缺失补充</span></button>';
+  html += '<button class="nav-item" data-id="rubric"><span class="nav-num">+</span><span>验收评分</span></button>';
+  html += '<button class="nav-item" data-id="structures"><span class="nav-num">+</span><span>结构库</span></button>';
+  nav.innerHTML = html;
+  nav.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>render(b.dataset.id));
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function renderStep(s){
+  const idx = steps.indexOf(s);
+  let tech = s.techniques.map(t=>'<li><strong>'+esc(t.h)+'</strong>：'+esc(t.p)+'</li>').join('');
+  let checks = s.checklist.map((c,i)=>'<label class="check"><input type="checkbox" data-step="'+s.id+'" data-i="'+i+'"><span>'+esc(c)+'</span></label>').join('');
+  return `
+  <div class="card">
+    <span class="badge">步骤 ${idx + 1} / 8</span><span class="badge teal">人 + AI 协同</span>
+    <h2>${esc(s.title)}</h2>
+    <p class="subtitle">${esc(s.sub)}</p>
+    <div class="grid2">
+      <div class="box"><div class="label">本步目标</div><p>${esc(s.goal)}</p></div>
+      <div class="box"><div class="label">交付物</div><p>${esc(s.deliverable)}</p></div>
+      <div class="box"><div class="label">人负责</div><p>${esc(s.human)}</p></div>
+      <div class="box"><div class="label">AI 负责</div><p>${esc(s.ai)}</p></div>
+    </div>
+    <h3>关键技法</h3>
+    <ul>${tech}</ul>
+    <h3>通过门槛</h3>
+    <div class="gate">${esc(s.gate)}</div>
+    <h3>AI 协作提示词</h3>
+    <div class="prompt"><button class="copy" data-copy="${s.id}">复制</button>${esc(s.prompt)}</div>
+    <h3>自检清单 <span id="pct-${s.id}" class="note"></span></h3>
+    <div class="progress"><div id="bar-${s.id}"></div></div>
+    <div style="margin-top:10px">${checks}</div>
+  </div>`;
+}
+
+function renderGaps(){
+  let rows = gaps.map(g=>'<tr><td>'+esc(g[0])+'</td><td>'+esc(g[1])+'</td><td>'+esc(g[2])+'</td></tr>').join('');
+  return `<div class="card"><span class="badge amber">材料未覆盖</span><h2>缺失环节与补充方案</h2>
+  <p class="subtitle">以下不是原材料的缺点，而是从“人写”走向“人机协同、可验收交付”必须补齐的部分。</p>
+  <table><thead><tr><th style="width:22%">缺失环节</th><th style="width:43%">为什么重要</th><th>本应用如何补</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderRubric(){
+  let rows = rubric.map((r,i)=>'<div class="score-row"><span>'+esc(r[0])+'</span><input type="number" min="0" max="'+r[1]+'" value="'+r[1]+'" data-score="'+i+'"></div>').join('');
+  const max = rubric.reduce((a,b)=>a+b[1],0);
+  return `<div class="card"><span class="badge teal">验收</span><h2>100 分验收评分表（人工评审参考）</h2>
+  <p class="subtitle">人工签字表，非机器可复现验收器：主观项须写明打分依据，无依据的打分无效。总分不低于 85 分方可定稿；红线六条为一票否决硬门槛。</p>
+  ${rows}
+  <div style="margin-top:16px;display:flex;gap:12px;align-items:center"><span>当前总分</span><span id="scoreTotal" class="total">${max}</span><span class="note">/ ${max}</span></div>
+  <h3>红线一票否决</h3>
+  <div class="gate">事实造假 ｜ 政治表述错误 ｜ 泄密 ｜ 成绩与问题自相矛盾 ｜ 关键数据无来源 ｜ 未核机器数据写入正文。出现任一项，直接退回修改，不得定稿。</div>
+  <h3>立项简报生成器</h3>
+  <div class="form-grid">
+    <label class="field">目标文件/总结对象<input type="text" id="f-target" placeholder="如 xx行动方案 / 2026年度工作总结"></label>
+    <label class="field">上报单位<input type="text" id="f-report" placeholder="如 报送省委办公厅"></label>
+    <label class="field">字数要求<input type="text" id="f-words" placeholder="如 5000 字"></label>
+    <label class="field">总结类型<select id="f-type"><option>年度全面总结</option><option>专项总结</option><option>述职报告</option><option>经验材料</option><option>半年/年中总结</option><option>个人总结</option></select></label>
+    <label class="field">时间范围<input type="text" id="f-range" placeholder="如 2026 年度"></label>
+    <label class="field">受众与场景<input type="text" id="f-aud" placeholder="如 上级汇报 / 会议交流"></label>
+    <label class="field">截止时间<input type="text" id="f-deadline" placeholder="如 12 月 20 日"></label>
+    <label class="field">必含内容清单（逐条）<textarea id="f-must" placeholder="一行一项：子项/具体工作"></textarea></label>
+    <label class="field">禁用表述<textarea id="f-ban" placeholder="禁止或慎用表述"></textarea></label>
+  </div>
+  <div style="margin-top:12px"><button class="btn" id="genBrief">生成任务简报提示词</button></div>
+  <div class="prompt" id="briefOut" style="margin-top:12px">填写上方字段后点击生成。</div>
+  </div>`;
+}
+
+function renderStructures(){
+  let rows = structures.map(s=>'<tr><td>'+esc(s[0])+'</td><td>'+esc(s[1])+'</td><td>'+esc(s[2])+'</td></tr>').join('');
+  return `<div class="card"><span class="badge">结构库</span><h2>总结类公文常用结构</h2>
+  <p class="subtitle">同一个主旨可以套不同骨架。选材、提纲和篇幅分配决定最终效果。</p>
+  <table><thead><tr><th style="width:16%">结构</th><th style="width:46%">板块顺序</th><th>适用场景</th></tr></thead><tbody>${rows}</tbody></table>
+  <h3>使用原则</h3>
+  <ul><li>标题罩得住内容，内容配得上标题。</li><li>同级标题互斥；全文层级≤四级（见 format-spec.md 第一节），三段论常态到二级。</li><li>每个一级标题下先写中心句，再摆事实、讲效果、搞对比。</li><li>结构服务于主旨，不能为了出新而牺牲逻辑。</li><li>篇幅按体例取参考值：三段论 8/62/12/18；五部分 10/40/25/15/10；逻辑型 10/35/20/15/20；经验体 做法60/认识40。</li></ul>
+  </div>`;
+}
+
+function render(id){
+  current = id;
+  nav.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  const s = steps.find(x=>x.id===id);
+  main.innerHTML = s ? renderStep(s) : id==='gaps' ? renderGaps() : id==='rubric' ? renderRubric() : renderStructures();
+  bind();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function bind(){
+  document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
+    const s = steps.find(x=>x.id===b.dataset.copy);
+    copyText(s.prompt, b);
+  });
+  document.querySelectorAll('input[type=checkbox][data-step]').forEach(c=>c.onchange=()=>updateProgress(c.dataset.step));
+  steps.forEach(s=>updateProgress(s.id));
+  const scores = document.querySelectorAll('[data-score]');
+  if(scores.length){
+    const calc=()=>{
+      const total = Array.from(scores).reduce((a,el)=>a+Number(el.value||0),0);
+      document.getElementById('scoreTotal').textContent=total;
+    };
+    scores.forEach(el=>el.oninput=calc);
+  }
+  const gen = document.getElementById('genBrief');
+  if(gen) gen.onclick=()=>{
+    const v = id=>document.getElementById(id).value || '（待补充）';
+    const text = '请作为公文写作项目经理，根据以下信息生成一份《总结类公文写作任务简报》。\n\n【目标文件/总结对象】'+v('f-target')+'\n【必含内容清单】'+v('f-must')+'\n【字数要求】'+v('f-words')+'\n【上报单位】'+v('f-report')+'\n【类型】'+v('f-type')+'\n【时间范围】'+v('f-range')+'\n【受众与场景】'+v('f-aud')+'\n【截止时间】'+v('f-deadline')+'\n【明确禁止或慎用的表述】'+v('f-ban')+'\n\n输出要求：\n1. 用表格列出任务字段；\n2. 把必含内容清单整理成可勾选验收项；\n3. 标出缺失或矛盾字段并追问；\n4. 给出 3 条本类型最常见的失败风险；\n5. 给出按必含清单逐项验收的口径。';
+    document.getElementById('briefOut').textContent=text;
+  };
+}
+
+function updateProgress(id){
+  const boxes = document.querySelectorAll('input[type=checkbox][data-step="'+id+'"]');
+  if(!boxes.length) return;
+  const done = Array.from(boxes).filter(b=>b.checked).length;
+  const pct = Math.round(done/boxes.length*100);
+  const bar = document.getElementById('bar-'+id);
+  const label = document.getElementById('pct-'+id);
+  if(bar) bar.style.width=pct+'%';
+  if(label) label.textContent=done+' / '+boxes.length+'（'+pct+'%）';
+}
+
+function copyText(text, btn){
+  const ta=document.createElement('textarea');
+  ta.value=text;
+  document.body.appendChild(ta);
+  ta.select();
+  try{document.execCommand('copy');btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1500)}catch(e){btn.textContent='复制失败'}
+  document.body.removeChild(ta);
+}
+
+buildNav();
+render('s0');
+</script>
+</body>
+</html>
